@@ -119,3 +119,14 @@ Ao terminar cada etapa, anotar aqui:
 - **Testes executados e resultado:**
 - **Dúvidas que ficaram:**
 - **Próxima etapa (após revisão):**
+
+### Etapa 1 — execução local (02/12/2026)
+
+- Aplicação iniciada localmente em `http://127.0.0.1:5000`.
+- Testes: 4 aprovados.
+- Fluxo manual: abriu a lista, criou um chamado, abriu os detalhes e alterou o status.
+- Observação: `404` em `/favicon.ico` é apenas a falta de um ícone de aba; não impede o app.
+- Observação: o aviso do Flask informa que o servidor embutido é para desenvolvimento local,
+  não para produção.
+- Próximo passo: entender as rotas em `app.py` e como os campos são guardados no SQLite,
+  antes de escolher uma melhoria.
