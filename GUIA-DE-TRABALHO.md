@@ -1,0 +1,121 @@
+# Guia de trabalho — Help Desk
+
+Este arquivo registra os combinados para desenvolver o projeto. Consulte-o antes
+de começar uma etapa nova.
+
+## Objetivo
+
+Criar um sistema simples para registrar chamados de suporte, consultar a fila e
+atualizar o andamento. O projeto também serve para estudar Flask, Python, SQLite
+e testes.
+
+## Escolha da linguagem
+
+Este Help Desk usa **Python + Flask**. Para este projeto, é uma escolha adequada:
+
+- as vagas de suporte analisadas valorizam o fluxo de chamados e atendimento; não
+  exigem uma linguagem específica;
+- você já usa Python nos projetos públicos;
+- Flask e SQLite permitem focar no fluxo do sistema, sem começar por uma estrutura
+  grande.
+
+Isso não significa que Python seja sempre a melhor opção:
+
+- **SQL** é a habilidade principal do projeto de dados da Hyperativa;
+- **Bash** serve ao script de auditoria Linux;
+- para a vaga de desenvolvimento da Visagio, um projeto separado em **C#/.NET**
+  seria mais alinhado ao anúncio do que reescrever este Help Desk em outra stack.
+
+Não vamos trocar a linguagem deste projeto agora. Primeiro vamos terminar e
+entender um Help Desk pequeno; só mudamos a stack se uma exigência concreta da
+vaga justificar o custo.
+
+## Como vamos trabalhar
+
+1. Fazer **uma etapa por vez**.
+2. Antes de alterar o código, explicar o que a parte atual faz.
+3. Definir o resultado esperado antes de implementar.
+4. Manter as mudanças pequenas e executar os testes depois de cada mudança.
+5. Explicar o código novo em linguagem simples.
+6. Só iniciar a próxima etapa depois de revisar a atual juntos.
+7. Não adicionar funcionalidades só para aumentar o tamanho do projeto.
+8. Atualizar este guia e o README quando o comportamento mudar.
+
+## Regras de código
+
+- Preferir nomes que expliquem o conteúdo, como `ticket_id`, `requester` e
+  `priority`; não criar nomes aleatórios ou abreviações sem necessidade.
+- Cada função deve fazer uma tarefa clara.
+- Evitar duplicar lógica e evitar dependências que não sejam necessárias.
+- Manter os textos da interface em português.
+- Usar consultas SQL parametrizadas, como no código atual.
+- Não esconder erros: mostrar uma mensagem compreensível e registrar o motivo.
+- Não mudar nomes ou estrutura existentes só por preferência; primeiro explicar
+  por que a mudança ajuda.
+
+## Estado atual
+
+O protótipo já permite:
+
+- abrir um chamado com título, descrição, solicitante, categoria e prioridade;
+- listar chamados e filtrar por status e prioridade;
+- ver os detalhes de um chamado;
+- mudar o status para aberto, em andamento ou resolvido;
+- ver contagens por status.
+
+O projeto **ainda não** tem login, responsável pelo atendimento, comentários,
+histórico de alterações, SLA, anexos ou envio de e-mail. Não apresentar essas
+funções como concluídas.
+
+## Etapas
+
+### Etapa 1 — Entender e executar
+
+- Ler `README.md`, `app.py`, `db.py`, `schema.sql`, templates e testes.
+- Instalar Flask num ambiente virtual.
+- Executar a aplicação e criar um chamado fictício.
+- Executar os testes.
+- Explicar o fluxo: navegador → rota Flask → validação → SQLite → página.
+
+**Critério para encerrar:** a aplicação roda localmente e o fluxo é compreendido.
+
+### Etapa 2 — Conferir o modelo e as regras
+
+- Entender cada coluna da tabela `tickets`.
+- Confirmar categorias, prioridades e status aceitos.
+- Verificar como o sistema responde a dados inválidos e a IDs inexistentes.
+- Escrever os critérios para a próxima melhoria antes de alterar o schema.
+
+### Etapa 3 — Completar o fluxo de suporte
+
+- Decidir se o MVP precisa de responsável pelo chamado.
+- Se aprovado, adicionar responsável e testes correspondentes.
+- Depois, decidir e implementar histórico de mudanças sem apagar o registro anterior.
+- Preservar os fluxos existentes e validar filtros, status e erros.
+
+### Etapa 4 — Revisar e demonstrar
+
+- Conferir o visual em tela pequena e navegação por teclado.
+- Adicionar dados de demonstração fictícios, se forem úteis.
+- Atualizar README, capturas de tela e instruções.
+- Revisar `.gitignore`, dependências e o que pode ser publicado.
+
+Login, anexos, SLA, e-mail e IA ficam fora do primeiro MVP, a menos que uma vaga
+prioritária justifique alguma dessas funções.
+
+## Segurança e limites
+
+- Usar apenas dados fictícios nos testes e capturas.
+- O protótipo roda localmente; não publicar como serviço de produção.
+- O código atual usa uma chave de desenvolvimento e `debug=True`, sem autenticação.
+- Não incluir senhas, tokens ou dados de clientes no repositório.
+
+## Registro de progresso
+
+Ao terminar cada etapa, anotar aqui:
+
+- **Etapa concluída:**
+- **O que foi entendido ou implementado:**
+- **Testes executados e resultado:**
+- **Dúvidas que ficaram:**
+- **Próxima etapa (após revisão):**

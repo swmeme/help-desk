@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket["title"] }} · Help Desk{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <p class="muted"><a href="{{ url_for('index') }}">← Voltar</a></p>
+  <div class="detail-head">
+    <div>
+      <p class="muted">Chamado #{{ ticket["id"] }}</p>
+      <h1>{{ ticket["title"] }}</h1>
+    </div>
+    <span class="badge" data-status="{{ ticket['status'] }}">{{ ticket["status"] }}</span>
+  </div>
+
+  <dl class="meta">
+    <div><dt>Solicitante</dt><dd>{{ ticket["requester"] }}</dd></div>
+    <div><dt>Categoria</dt><dd>{{ ticket["category"] }}</dd></div>
+    <div><dt>Prioridade</dt><dd><span class="badge" data-priority="{{ ticket['priority'] }}">{{ ticket["priority"] }}</span></dd></div>
+    <div><dt>Aberto em</dt><dd>{{ ticket["created_at"] }}</dd></div>
+  </dl>
+
+  <h2>Descrição</h2>
+  <p class="description">{{ ticket["description"] }}</p>
+
+  <form class="status-form" method="post" action="{{ url_for('update_status', ticket_id=ticket['id']) }}">
+    <label>
+      Atualizar status
+      <select name="status">
+        {% for item in statuses %}
+          <option value="{{ item }}" {% if ticket["status"] == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button" type="submit">Salvar</button>
+  </form>
+</section>
+{% endblock %}

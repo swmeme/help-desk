@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Chamados · Help Desk{% endblock %}
+
+{% block content %}
+<section class="stats">
+  <article class="stat">
+    <span>Abertos</span>
+    <strong>{{ counts["Aberto"] }}</strong>
+  </article>
+  <article class="stat">
+    <span>Em andamento</span>
+    <strong>{{ counts["Em andamento"] }}</strong>
+  </article>
+  <article class="stat">
+    <span>Resolvidos</span>
+    <strong>{{ counts["Resolvido"] }}</strong>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h1>Chamados</h1>
+    <form class="filters" method="get">
+      <select name="status" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+        {% for item in statuses %}
+          <option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+      <select name="priority" aria-label="Filtrar por prioridade">
+        <option value="">Todas as prioridades</option>
+        {% for item in priorities %}
+          <option value="{{ item }}" {% if selected_priority == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+      <button class="button ghost" type="submit">Filtrar</button>
+    </form>
+  </div>
+
+  {% if tickets %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Chamado</th>
+          <th>Solicitante</th>
+          <th>Categoria</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr>
+            <td class="muted">{{ ticket["id"] }}</td>
+            <td><a href="{{ url_for('ticket_detail', ticket_id=ticket['id']) }}">{{ ticket["title"] }}</a></td>
+            <td>{{ ticket["requester"] }}</td>
+            <td>{{ ticket["category"] }}</td>
+            <td><span class="badge" data-priority="{{ ticket['priority'] }}">{{ ticket["priority"] }}</span></td>
+            <td><span class="badge" data-status="{{ ticket['status'] }}">{{ ticket["status"] }}</span></td>
+            <td class="muted">{{ ticket["created_at"][:10] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">Nenhum chamado encontrado.</p>
+  {% endif %}
+</section>
+{% endblock %}
