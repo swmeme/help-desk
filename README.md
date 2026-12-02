@@ -1,111 +1,84 @@
 # Help Desk
 
-Um sistema local para registrar pedidos de suporte e acompanhar o estado de cada
-um. Por exemplo: alguém informa que a impressora parou; o chamado é registrado
-com uma prioridade e pode ser marcado como aberto, em andamento ou resolvido.
+Aplicação local para registrar solicitações de suporte e acompanhar quem está
+responsável por atendê-las.
 
-Este é um projeto de estudo. Ele **não é um sistema pronto para uso em produção**:
-por enquanto não tem login nem identifica quem alterou um chamado.
-Ao executar localmente, o Flask cria uma chave aleatória para as mensagens da
-sessão. Em uma futura implantação, a chave deve ser definida pela variável de
-ambiente `SECRET_KEY`, nunca escrita no código.
+## Exemplo de uso no trabalho
 
-## Exemplo de uso no dia a dia
+Uma pessoa do financeiro não consegue imprimir uma nota fiscal:
 
-Imagine que uma pessoa do financeiro não consegue imprimir uma nota fiscal:
+1. Abre um chamado e descreve o problema.
+2. Informa solicitante, categoria e prioridade.
+3. A equipe atribui o chamado a uma pessoa responsável.
+4. O responsável marca o chamado como **Em andamento**.
+5. Depois de resolver o problema, muda o status para **Resolvido**.
 
-1. Ela abre um chamado com o título “Impressora do financeiro não imprime”.
-2. Informa seu nome, escolhe a categoria **Hardware**, define a prioridade e
-   descreve o problema.
-3. O chamado aparece na lista para a equipe de suporte. A equipe pode filtrar
-   por prioridade ou status.
-4. Ao começar a análise, o status muda para **Em andamento**.
-5. Depois que a impressora volta a funcionar, o status muda para **Resolvido**.
+Assim, a equipe consegue consultar a fila, filtrar por prioridade ou status e
+ver quem está cuidando de cada solicitação. O exemplo é fictício; não use dados
+de clientes no projeto.
 
-Esse exemplo é fictício e serve para demonstrar o fluxo. O protótipo ainda não
-envia notificações nem registra quem fez cada alteração.
+## O que o protótipo faz
 
-## Como entender as partes
+- registra título, descrição, solicitante, responsável, categoria e prioridade;
+- lista os chamados e mostra totais por status;
+- filtra por status e prioridade;
+- mostra os detalhes de cada chamado;
+- permite mudar o status entre **Aberto**, **Em andamento** e **Resolvido**;
+- guarda os dados num banco SQLite local.
 
-- **Chamado:** registro de um problema ou solicitação, com descrição e estado.
-- **Prioridade:** indica a urgência informada para o atendimento.
-- **Status:** mostra em que etapa está o chamado.
-- **Flask:** recebe as ações feitas no navegador e escolhe qual página mostrar.
-- **SQLite:** guarda os chamados em um arquivo local chamado `tickets.db`.
+O responsável é opcional. Se ainda não houver alguém definido, a tela mostra
+**Não atribuído**.
 
-Em termos simples, quando alguém envia o formulário, o Flask verifica os campos
-e pede ao SQLite para guardar os dados. Ao abrir a lista, o programa consulta o
-banco e apresenta os chamados numa página.
+## Como funciona
 
-## O que já funciona
+1. A página HTML envia os dados do formulário.
+2. O Flask (framework web em Python) recebe e valida os campos.
+3. Uma consulta SQL guarda o chamado no SQLite.
+4. O Flask consulta o banco e apresenta a lista ou os detalhes atualizados.
 
-- abrir um chamado com título, descrição, solicitante, categoria e prioridade;
-- ver a lista de chamados;
-- filtrar por status e prioridade;
-- abrir os detalhes de um chamado;
-- atualizar o status;
-- ver quantos chamados estão em cada status.
+O SQLite cria o arquivo `tickets.db` na primeira execução. Se esse arquivo já
+existir de uma versão anterior do projeto, o app adiciona a coluna de responsável
+sem apagar os chamados existentes.
 
 ## Como executar no Windows
 
-É necessário ter Python 3.12 instalado.
-
-Abra o PowerShell nesta pasta e execute:
+É necessário ter Python 3.12 instalado. No PowerShell, nesta pasta:
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-Se o PowerShell bloquear a ativação do ambiente, abra um terminal `cmd` e use:
+Abra `http://127.0.0.1:5000` no navegador. Para parar o app, volte ao terminal e
+pressione `Ctrl+C`.
 
-```bat
-py -3.12 -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-python app.py
-```
-
-Depois, abra `http://127.0.0.1:5000` no navegador. Para parar o servidor, volte
-ao terminal e pressione `Ctrl+C`.
-
-Na primeira execução, o programa cria o arquivo local `tickets.db` com a tabela
-de chamados. Esse banco não deve ser enviado ao GitHub.
-
-Para uso local, não é necessário configurar `SECRET_KEY`. O valor é gerado
-automaticamente ao iniciar o app.
+O servidor incluído no Flask serve para desenvolvimento local, não para publicar
+o sistema na internet.
 
 ## Testes
 
-Com o ambiente virtual ativado:
-
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Os testes verificam a página inicial, a criação de chamados, campos obrigatórios
-e a atualização do status.
-
-## Como o programa funciona
-
-1. A pessoa preenche um formulário no navegador.
-2. O Flask recebe os dados e verifica os campos.
-3. Se os dados forem válidos, uma consulta grava o chamado no SQLite.
-4. O navegador recebe uma página com a lista ou os detalhes atualizados.
+Os testes cobrem a página inicial, criação e validação de chamados, mudança de
+status e atualização do banco de uma versão anterior sem perder registros.
 
 ## Arquivos principais
 
-- `app.py`: páginas e regras do sistema;
-- `db.py`: abertura e fechamento da conexão com o banco;
-- `schema.sql`: estrutura da tabela de chamados;
+- `app.py`: páginas, validações e ações dos chamados;
+- `db.py`: conexão com SQLite e atualização do banco;
+- `schema.sql`: tabelas, campos e regras do banco;
 - `templates/`: páginas HTML;
-- `static/style.css`: estilos da interface;
-- `tests/`: testes automáticos.
+- `static/style.css`: aparência das páginas;
+- `tests/`: testes automáticos;
+- `GUIA-DE-TRABALHO.md`: combinados e etapas de desenvolvimento.
 
-## Próximas melhorias planejadas
+## Limitações atuais
 
-O próximo passo será revisar o modelo dos chamados. Depois, podemos adicionar
-responsável pelo atendimento e histórico de alterações, um por vez, com testes.
-Veja [`GUIA-DE-TRABALHO.md`](GUIA-DE-TRABALHO.md) para os combinados e etapas.
+É um protótipo de portfólio, não um sistema de produção. Ainda não tem login,
+permissões por usuário, histórico de alterações, comentários, anexos,
+notificações ou controle de SLA. O status atual não registra quem fez a mudança.
+
+Veja [`GUIA-DE-TRABALHO.md`](GUIA-DE-TRABALHO.md) para acompanhar as próximas etapas.

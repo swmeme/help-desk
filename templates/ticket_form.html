@@ -15,6 +15,11 @@
       <input type="text" name="requester" required maxlength="80" value="{{ request.form.get('requester', '') }}">
     </label>
 
+    <label>
+      Responsável pelo atendimento (opcional)
+      <input type="text" name="assignee" maxlength="80" value="{{ request.form.get('assignee', '') }}">
+    </label>
+
     <div class="row">
       <label>
         Categoria

@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     requester TEXT NOT NULL,
+    assignee TEXT NOT NULL DEFAULT '',
     category TEXT NOT NULL,
     priority TEXT NOT NULL CHECK (priority IN ('Baixa', 'Média', 'Alta')),
     status TEXT NOT NULL DEFAULT 'Aberto'

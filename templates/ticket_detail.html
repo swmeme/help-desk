@@ -14,6 +14,7 @@
 
   <dl class="meta">
     <div><dt>Solicitante</dt><dd>{{ ticket["requester"] }}</dd></div>
+    <div><dt>Responsável</dt><dd>{{ ticket["assignee"] or "Não atribuído" }}</dd></div>
     <div><dt>Categoria</dt><dd>{{ ticket["category"] }}</dd></div>
     <div><dt>Prioridade</dt><dd><span class="badge" data-priority="{{ ticket['priority'] }}">{{ ticket["priority"] }}</span></dd></div>
     <div><dt>Aberto em</dt><dd>{{ ticket["created_at"] }}</dd></div>

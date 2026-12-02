@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import tempfile
 import unittest
 
@@ -28,6 +29,7 @@ class HelpDeskTestCase(unittest.TestCase):
                 "title": "Impressora sem papel",
                 "description": "A impressora do financeiro não está imprimindo.",
                 "requester": "Ana",
+                "assignee": "Carlos",
                 "category": "Hardware",
                 "priority": "Alta",
             },
@@ -36,6 +38,7 @@ class HelpDeskTestCase(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Impressora sem papel", response.data)
+        self.assertIn(b"Carlos", response.data)
         self.assertIn(b"Chamado aberto", response.data)
 
         with self.app.app_context():
@@ -53,6 +56,44 @@ class HelpDeskTestCase(unittest.TestCase):
         with self.app.app_context():
             total = get_db().execute("SELECT COUNT(*) AS total FROM tickets").fetchone()
             self.assertEqual(total["total"], 0)
+
+    def test_existing_database_migration_keeps_tickets(self):
+        database_path = os.path.join(self.temp.name, "old.db")
+        connection = sqlite3.connect(database_path)
+        connection.execute(
+            """
+            CREATE TABLE tickets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                requester TEXT NOT NULL,
+                category TEXT NOT NULL,
+                priority TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Aberto',
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO tickets (title, description, requester, category, priority)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            ("Chamado antigo", "Descrição de teste", "Ana", "Hardware", "Média"),
+        )
+        connection.commit()
+        connection.close()
+
+        old_database_app = create_app(database_path)
+        with old_database_app.app_context():
+            ticket = get_db().execute(
+                "SELECT id, title, assignee FROM tickets"
+            ).fetchone()
+
+        self.assertEqual(ticket["id"], 1)
+        self.assertEqual(ticket["title"], "Chamado antigo")
+        self.assertEqual(ticket["assignee"], "")
 
     def test_update_status(self):
         self.client.post(

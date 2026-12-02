@@ -72,20 +72,23 @@ def register_routes(app):
             title = request.form.get("title", "").strip()
             description = request.form.get("description", "").strip()
             requester = request.form.get("requester", "").strip()
+            assignee = request.form.get("assignee", "").strip()
             category = request.form.get("category", "Outro")
             priority = request.form.get("priority", "Média")
 
             if not title or not description or not requester:
                 flash("Preencha título, descrição e solicitante.", "error")
+            elif len(assignee) > 80:
+                flash("O responsável deve ter no máximo 80 caracteres.", "error")
             elif category not in CATEGORIES or priority not in PRIORITIES:
                 flash("Categoria ou prioridade inválida.", "error")
             else:
                 db = get_db()
                 db.execute(
                     "INSERT INTO tickets "
-                    "(title, description, requester, category, priority) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    (title, description, requester, category, priority),
+                    "(title, description, requester, assignee, category, priority) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (title, description, requester, assignee, category, priority),
                 )
                 db.commit()
                 flash("Chamado aberto.", "success")

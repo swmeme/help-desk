@@ -58,6 +58,7 @@ vaga justificar o custo.
 O protótipo já permite:
 
 - abrir um chamado com título, descrição, solicitante, categoria e prioridade;
+- informar uma pessoa responsável pelo atendimento (opcional);
 - listar chamados e filtrar por status e prioridade;
 - ver os detalhes de um chamado;
 - mudar o status para aberto, em andamento ou resolvido;
@@ -107,7 +108,9 @@ prioritária justifique alguma dessas funções.
 
 - Usar apenas dados fictícios nos testes e capturas.
 - O protótipo roda localmente; não publicar como serviço de produção.
-- O código atual usa uma chave de desenvolvimento e `debug=True`, sem autenticação.
+- O protótipo não tem login nem permissões por usuário.
+- A chave da sessão é gerada localmente; em uma futura implantação deve ser
+  definida por variável de ambiente.
 - Não incluir senhas, tokens ou dados de clientes no repositório.
 
 ## Registro de progresso
@@ -130,3 +133,10 @@ Ao terminar cada etapa, anotar aqui:
   não para produção.
 - Próximo passo: entender as rotas em `app.py` e como os campos são guardados no SQLite,
   antes de escolher uma melhoria.
+
+### Etapa seguinte — responsável pelo chamado
+
+- Campo opcional adicionado à criação do chamado.
+- Responsável aparece na lista e na página de detalhes.
+- Bancos antigos recebem a nova coluna sem apagar chamados existentes.
+- Validar com testes, incluindo migração e preservação de dados, antes de publicar.
