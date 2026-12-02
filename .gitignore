@@ -2,5 +2,40 @@
 __pycache__/
 *.pyc
 tickets.db
-.pytest_cache/
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Local configuration and secrets
 .env
+.env.*
+!.env.example
+
+# Local databases and instance data
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Test and tool output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Logs and generated files
+*.log
+build/
+dist/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.idea/
