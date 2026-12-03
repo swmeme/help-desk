@@ -11,10 +11,13 @@ PRIORITIES = ("Baixa", "Média", "Alta")
 CATEGORIES = ("Hardware", "Software", "Rede", "Acesso", "Outro")
 
 
-def create_app(db_path=None):
+def create_app(database_path=None):
+    """Cria o app Flask e prepara o banco antes de receber a primeira visita."""
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
-    app.config["DATABASE"] = str(db_path or Path(__file__).with_name("tickets.db"))
+    app.config["DATABASE"] = str(
+        database_path or Path(__file__).with_name("tickets.db")
+    )
 
     init_app(app)
     with app.app_context():
@@ -27,47 +30,51 @@ def create_app(db_path=None):
 def register_routes(app):
     @app.route("/")
     def index():
-        db = get_db()
-        status = request.args.get("status", "")
-        priority = request.args.get("priority", "")
+        """Lista os chamados e permite filtrar por status e prioridade."""
+        database_connection = get_db()
+        status_filter = request.args.get("status", "")
+        priority_filter = request.args.get("priority", "")
 
-        where = []
-        params = []
-        if status in STATUSES:
-            where.append("status = ?")
-            params.append(status)
-        if priority in PRIORITIES:
-            where.append("priority = ?")
-            params.append(priority)
+        filters = []
+        filter_values = []
+        if status_filter in STATUSES:
+            filters.append("status = ?")
+            filter_values.append(status_filter)
+        if priority_filter in PRIORITIES:
+            filters.append("priority = ?")
+            filter_values.append(priority_filter)
 
-        sql = "SELECT * FROM tickets"
-        if where:
-            sql += " WHERE " + " AND ".join(where)
-        sql += (
+        query = "SELECT * FROM tickets"
+        if filters:
+            # Os valores ficam separados da consulta para evitar injeção de SQL.
+            query += " WHERE " + " AND ".join(filters)
+        query += (
             " ORDER BY CASE priority WHEN 'Alta' THEN 1 "
             "WHEN 'Média' THEN 2 ELSE 3 END, created_at DESC"
         )
 
-        tickets = db.execute(sql, params).fetchall()
-        rows = db.execute(
+        tickets = database_connection.execute(query, filter_values).fetchall()
+
+        status_rows = database_connection.execute(
             "SELECT status, COUNT(*) AS total FROM tickets GROUP BY status"
         ).fetchall()
-        counts = {row["status"]: row["total"] for row in rows}
-        for item in STATUSES:
-            counts.setdefault(item, 0)
+        status_counts = {row["status"]: row["total"] for row in status_rows}
+        for status_name in STATUSES:
+            status_counts.setdefault(status_name, 0)
 
         return render_template(
             "index.html",
             tickets=tickets,
-            counts=counts,
+            status_counts=status_counts,
             statuses=STATUSES,
             priorities=PRIORITIES,
-            selected_status=status,
-            selected_priority=priority,
+            selected_status=status_filter,
+            selected_priority=priority_filter,
         )
 
     @app.route("/tickets/new", methods=("GET", "POST"))
     def new_ticket():
+        """Mostra o formulário ou grava um novo chamado depois da validação."""
         if request.method == "POST":
             title = request.form.get("title", "").strip()
             description = request.form.get("description", "").strip()
@@ -83,14 +90,15 @@ def register_routes(app):
             elif category not in CATEGORIES or priority not in PRIORITIES:
                 flash("Categoria ou prioridade inválida.", "error")
             else:
-                db = get_db()
-                db.execute(
+                database_connection = get_db()
+                database_connection.execute(
                     "INSERT INTO tickets "
                     "(title, description, requester, assignee, category, priority) "
                     "VALUES (?, ?, ?, ?, ?, ?)",
                     (title, description, requester, assignee, category, priority),
                 )
-                db.commit()
+                # O commit confirma a gravação antes de voltar para a lista.
+                database_connection.commit()
                 flash("Chamado aberto.", "success")
                 return redirect(url_for("index"))
 
@@ -100,8 +108,9 @@ def register_routes(app):
 
     @app.route("/tickets/<int:ticket_id>")
     def ticket_detail(ticket_id):
-        db = get_db()
-        ticket = db.execute(
+        """Mostra um chamado específico ou responde 404 se ele não existir."""
+        database_connection = get_db()
+        ticket = database_connection.execute(
             "SELECT * FROM tickets WHERE id = ?", (ticket_id,)
         ).fetchone()
         if ticket is None:
@@ -112,19 +121,21 @@ def register_routes(app):
 
     @app.route("/tickets/<int:ticket_id>/status", methods=("POST",))
     def update_status(ticket_id):
-        status = request.form.get("status", "")
-        if status not in STATUSES:
+        """Atualiza o status e confirma se o chamado existia."""
+        new_status = request.form.get("status", "")
+        if new_status not in STATUSES:
             abort(400)
 
-        db = get_db()
-        result = db.execute(
+        database_connection = get_db()
+        update_result = database_connection.execute(
             "UPDATE tickets SET status = ?, updated_at = datetime('now') "
             "WHERE id = ?",
-            (status, ticket_id),
+            (new_status, ticket_id),
         )
-        db.commit()
+        database_connection.commit()
 
-        if result.rowcount == 0:
+        # rowcount igual a zero significa que nenhum chamado foi encontrado.
+        if update_result.rowcount == 0:
             abort(404)
 
         flash("Status atualizado.", "success")

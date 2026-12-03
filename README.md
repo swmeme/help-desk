@@ -17,6 +17,22 @@ Assim, a equipe consegue consultar a fila, filtrar por prioridade ou status e
 ver quem está cuidando de cada solicitação. O exemplo é fictício; não use dados
 de clientes no projeto.
 
+Em uma empresa, esse tipo de fila evita que pedidos de suporte fiquem perdidos
+em e-mails, mensagens ou conversas informais.
+
+## Como obter o projeto
+
+```bash
+git clone https://github.com/swmeme/help-desk.git
+cd help-desk
+```
+
+Se você já tiver o projeto e quiser atualizar:
+
+```bash
+git pull
+```
+
 ## O que o protótipo faz
 
 - registra título, descrição, solicitante, responsável, categoria e prioridade;
