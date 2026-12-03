@@ -20,19 +20,6 @@ de clientes no projeto.
 Em uma empresa, esse tipo de fila evita que pedidos de suporte fiquem perdidos
 em e-mails, mensagens ou conversas informais.
 
-## Como obter o projeto
-
-```bash
-git clone https://github.com/swmeme/help-desk.git
-cd help-desk
-```
-
-Se você já tiver o projeto e quiser atualizar:
-
-```bash
-git pull
-```
-
 ## O que o protótipo faz
 
 - registra título, descrição, solicitante, responsável, categoria e prioridade;
@@ -58,7 +45,8 @@ sem apagar os chamados existentes.
 
 ## Como executar no Windows
 
-É necessário ter Python 3.12 instalado. No PowerShell, nesta pasta:
+Depois de clonar o repositório, abra a pasta no PowerShell. É necessário ter
+Python 3.12 instalado.
 
 ```powershell
 py -3.12 -m venv .venv
