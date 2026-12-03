@@ -72,13 +72,10 @@ status e atualização do banco de uma versão anterior sem perder registros.
 - `schema.sql`: tabelas, campos e regras do banco;
 - `templates/`: páginas HTML;
 - `static/style.css`: aparência das páginas;
-- `tests/`: testes automáticos;
-- `GUIA-DE-TRABALHO.md`: combinados e etapas de desenvolvimento.
+- `tests/`: testes automáticos.
 
 ## Limitações atuais
 
 É um protótipo de portfólio, não um sistema de produção. Ainda não tem login,
 permissões por usuário, histórico de alterações, comentários, anexos,
 notificações ou controle de SLA. O status atual não registra quem fez a mudança.
-
-Veja [`GUIA-DE-TRABALHO.md`](GUIA-DE-TRABALHO.md) para acompanhar as próximas etapas.
